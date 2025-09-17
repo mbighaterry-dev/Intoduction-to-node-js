@@ -2,14 +2,21 @@ import http from 'node:http'
 import { getDataFromDB } from './database/db.js'
 import { sendJsonResponse } from './utility/sendJsonResponse.js'
 import { getDataByPathParams } from './utility/getDataByPathParams.js'
+import { getDataByQueryParams } from './utility/getDataByQueryParams.js'
+// import { getDataByQueryParams } from './utility/getDataByQueryParams.js'
 
 
 const PORT = 8000
 
 const server = http.createServer(async(req, res) => {
+
+    const urlObj = new URL(req.url, `http://${req.headers.host}`)
+    const queryObj = Object.fromEntries(urlObj.searchParams)
     const destinations = await getDataFromDB()
-    if(req.url === '/api' && req.method=== "GET") {
-        sendJsonResponse(res, 200, destinations)
+    if(urlObj.pathname && req.method=== "GET") {
+        let filteredData = getDataByQueryParams(destinations, queryObj)
+
+        sendJsonResponse(res, 200, filteredData)
         // res.setHeader('Content-Type', 'application/json')
         // res.statusCode = 200
         // res.end(JSON.stringify(destinations))
@@ -50,3 +57,17 @@ const server = http.createServer(async(req, res) => {
     }
 })
 server.listen(PORT, () => console.log(`Server is running on port: ${PORT}`))
+
+
+// import http from 'node:http'
+// import { queryObjects } from 'node:v8'
+
+// const PORT = 8000
+// const server = http.createServer((req, res) => {
+//     const urlObj = new URL(req.url, `http://${req.headers.host}`)
+//     const queryObj = Object.fromEntries(urlObj.searchParams)
+//     console.log(queryObj)
+// })
+// server.listen(PORT, () => console.log(`Server running on port: ${PORT} `))
+
+
